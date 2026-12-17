@@ -4,9 +4,19 @@
             "user_id": 1,
             "name": "Alex",
             "email": "alex@gmail.com",
-            "projects": []
+            "projects": [
+                1
+            ]
         }
     ],
-    "projects": [],
+    "projects": [
+        {
+            "project_id": 1,
+            "title": "CLI Tool",
+            "description": "Build a Python project tracker",
+            "user_id": 1,
+            "tasks": []
+        }
+    ],
     "tasks": []
 }
