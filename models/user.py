@@ -7,7 +7,13 @@ class User:
         self.projects = []
 
     def add_project(self, project):
-        self.projects.append(project)
+        project_id = getattr(project, "project_id", project)
+
+        if not any(
+            getattr(p, "project_id", p) == project_id
+            for p in self.projects
+        ):
+            self.projects.append(project)
 
     def display_projects(self):
         return self.projects
@@ -17,5 +23,8 @@ class User:
             "user_id": self.user_id,
             "name": self.name,
             "email": self.email,
-            "projects": self.projects
+            "projects": [
+                getattr(project, "project_id", project)
+                for project in self.projects
+            ]
         }

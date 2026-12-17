@@ -10,6 +10,9 @@ class Task:
     def mark_complete(self):
         self.completed = True
 
+    def mark_pending(self):
+        self.completed = False
+
     def add_contributor(self, user_id):
         if user_id not in self.contributors:
             self.contributors.append(user_id)
