@@ -15,8 +15,20 @@
             "title": "CLI Tool",
             "description": "Build a Python project tracker",
             "user_id": 1,
-            "tasks": []
+            "tasks": [
+                1
+            ]
         }
     ],
-    "tasks": []
+    "tasks": [
+        {
+            "task_id": 1,
+            "title": "Implement add-task",
+            "project_id": 1,
+            "completed": true,
+            "contributors": [
+                1
+            ]
+        }
+    ]
 }
