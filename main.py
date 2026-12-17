@@ -3,10 +3,12 @@ import argparse
 from utils.storage import load_data, save_data
 
 
-# USER COMMANDS
-
 def add_user(args):
     data = load_data()
+
+    if any(u["email"] == args.email for u in data["users"]):
+        print("A user with this email already exists.")
+        return
 
     user = {
         "user_id": max([u["user_id"] for u in data["users"]], default=0) + 1,
@@ -28,22 +30,13 @@ def list_users(args):
         return
 
     for user in data["users"]:
-        print(
-            "ID:", user["user_id"],
-            "| Name:", user["name"],
-            "| Email:", user["email"]
-        )
+        print(f'ID: {user["user_id"]} | Name: {user["name"]} | Email: {user["email"]}')
 
-
-# PROJECT COMMANDS
 
 def add_project(args):
     data = load_data()
 
-    user = next(
-        (u for u in data["users"] if u["name"] == args.user),
-        None
-    )
+    user = next((u for u in data["users"] if u["name"] == args.user), None)
 
     if user is None:
         print("User not found.")
@@ -72,22 +65,13 @@ def list_projects(args):
         return
 
     for project in data["projects"]:
-        print(
-            "ID:", project["project_id"],
-            "| Title:", project["title"],
-            "| Description:", project["description"]
-        )
+        print(f'ID: {project["project_id"]} | Title: {project["title"]} | Description: {project["description"]}')
 
-
-# TASK COMMANDS
 
 def add_task(args):
     data = load_data()
 
-    project = next(
-        (p for p in data["projects"] if p["title"] == args.project),
-        None
-    )
+    project = next((p for p in data["projects"] if p["title"] == args.project), None)
 
     if project is None:
         print("Project not found.")
@@ -117,21 +101,38 @@ def list_tasks(args):
 
     for task in data["tasks"]:
         status = "Completed" if task["completed"] else "Pending"
+        print(f'ID: {task["task_id"]} | Title: {task["title"]} | Status: {status}')
 
-        print(
-            "ID:", task["task_id"],
-            "| Title:", task["title"],
-            "| Status:", status
-        )
+
+def list_project_tasks(args):
+    data = load_data()
+
+    project = next((p for p in data["projects"] if p["title"] == args.project), None)
+
+    if project is None:
+        print("Project not found.")
+        return
+
+    tasks = [
+        task for task in data["tasks"]
+        if task["project_id"] == project["project_id"]
+    ]
+
+    if not tasks:
+        print("No tasks found for this project.")
+        return
+
+    print(f'Tasks for project: {project["title"]}')
+
+    for task in tasks:
+        status = "Completed" if task["completed"] else "Pending"
+        print(f'ID: {task["task_id"]} | Title: {task["title"]} | Status: {status}')
 
 
 def complete_task(args):
     data = load_data()
 
-    task = next(
-        (t for t in data["tasks"] if t["task_id"] == args.task_id),
-        None
-    )
+    task = next((t for t in data["tasks"] if t["task_id"] == args.task_id), None)
 
     if task is None:
         print("Task not found.")
@@ -139,22 +140,14 @@ def complete_task(args):
 
     task["completed"] = True
     save_data(data)
-
     print("Task marked as completed!")
 
 
 def add_contributor(args):
     data = load_data()
 
-    task = next(
-        (t for t in data["tasks"] if t["task_id"] == args.task_id),
-        None
-    )
-
-    user = next(
-        (u for u in data["users"] if u["user_id"] == args.user_id),
-        None
-    )
+    task = next((t for t in data["tasks"] if t["task_id"] == args.task_id), None)
+    user = next((u for u in data["users"] if u["user_id"] == args.user_id), None)
 
     if task is None or user is None:
         print("Task or user not found.")
@@ -162,18 +155,16 @@ def add_contributor(args):
 
     if args.user_id not in task["contributors"]:
         task["contributors"].append(args.user_id)
-
-    save_data(data)
-    print("Contributor added successfully!")
+        save_data(data)
+        print("Contributor added successfully!")
+    else:
+        print("This user is already a contributor.")
 
 
 def delete_task(args):
     data = load_data()
 
-    task = next(
-        (t for t in data["tasks"] if t["task_id"] == args.task_id),
-        None
-    )
+    task = next((t for t in data["tasks"] if t["task_id"] == args.task_id), None)
 
     if task is None:
         print("Task not found.")
@@ -189,8 +180,6 @@ def delete_task(args):
     print("Task deleted successfully!")
 
 
-# MAIN CLI
-
 def main():
     parser = argparse.ArgumentParser(
         description="Python Project Management CLI Tool"
@@ -198,7 +187,6 @@ def main():
 
     subparsers = parser.add_subparsers(dest="command")
 
-    # User commands
     p = subparsers.add_parser("add-user")
     p.add_argument("--name", required=True)
     p.add_argument("--email", required=True)
@@ -207,7 +195,6 @@ def main():
     p = subparsers.add_parser("list-users")
     p.set_defaults(func=list_users)
 
-    # Project commands
     p = subparsers.add_parser("add-project")
     p.add_argument("--user", required=True)
     p.add_argument("--title", required=True)
@@ -217,7 +204,6 @@ def main():
     p = subparsers.add_parser("list-projects")
     p.set_defaults(func=list_projects)
 
-    # Task commands
     p = subparsers.add_parser("add-task")
     p.add_argument("--project", required=True)
     p.add_argument("--title", required=True)
@@ -225,6 +211,10 @@ def main():
 
     p = subparsers.add_parser("list-tasks")
     p.set_defaults(func=list_tasks)
+
+    p = subparsers.add_parser("list-project-tasks")
+    p.add_argument("--project", required=True)
+    p.set_defaults(func=list_project_tasks)
 
     p = subparsers.add_parser("complete-task")
     p.add_argument("--task-id", type=int, required=True)
