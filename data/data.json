@@ -4,9 +4,7 @@
             "user_id": 1,
             "name": "Alex",
             "email": "alex@gmail.com",
-            "projects": [
-                1
-            ]
+            "projects": [1]
         }
     ],
     "projects": [
@@ -15,9 +13,7 @@
             "title": "CLI Tool",
             "description": "Build a Python project tracker",
             "user_id": 1,
-            "tasks": [
-                1
-            ]
+            "tasks": [1]
         }
     ],
     "tasks": [
@@ -26,9 +22,7 @@
             "title": "Implement add-task",
             "project_id": 1,
             "completed": true,
-            "contributors": [
-                1
-            ]
+            "contributors": [1]
         }
     ]
 }
